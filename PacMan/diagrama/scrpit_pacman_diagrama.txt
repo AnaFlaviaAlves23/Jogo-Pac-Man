@@ -1,0 +1,385 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+'------------------------- ENUMS -------------------------
+enum ModoFantasma {
+  DISPERSO
+  PERSEGUICAO
+  ASSUSTADO
+  CASA
+  SAINDO_CASA
+}
+
+enum Direcao {
+  CIMA
+  DIREITA
+  ESQUERDA
+  BAIXO
+}
+
+'------------------------- CLASSES BASE -------------------------
+
+abstract class Estado {
+  - proximo_estado
+  - finalizado: bool
+
+  + __init__()
+  + entrar()
+  + sair()
+  # processar_eventos(eventos)
+  # atualizar(delta_time)
+  # desenhar(tela)
+}
+
+class SistemaSalvamento {
+  + salvar_jogo(pacman, mapa, tempo_decorrido)
+  + carregar_jogo()
+  + salvar_tempo_vitoria(nome, tempo_total)
+  + carregar_pontuacoes()
+  + carregar_dados_jogo()
+  + salvar_pontuacao(pontuacao, vidas, tempo_decorrido)
+  + carregar_ranking_pontuacoes()
+}
+
+class GerenciadorEstados {
+  - _estados
+  - _tela
+  - _estado_atual
+
+  + __init__(estados, estado_inicial, tela)
+  + estados()
+  + tela()
+  + estado_atual()
+  + estado_atual=()
+  + trocar_estado()
+  + loop()
+}
+
+GerenciadorEstados *-- Estado
+
+'------------------------- FANTASMAS -------------------------
+
+class Fantasma {
+  - _linha: int
+  - _coluna: int
+  - _tamanho_celula: int
+  - _pacman
+  - _mapa
+  - _tela
+  - _posicao_pixel: Vector2
+  - _velocidade_padrao: float
+  - _velocidade: float
+  - _cor_base
+  - _cor_atual
+  - _raio: int
+  - _nome: str
+  - _direcao: tuple
+  - _direcao_desejada: tuple
+  - _modo: ModoFantasma
+  - _tempo_modo: int
+  - _tempo_assustado: int
+  - _esta_comestivel: bool
+  - _voltando_para_casa: bool
+  - _ponto_dispersao: tuple
+  - _anim_index: int
+  - _anim_timer: float
+  - _anim_fps: int
+
+  + __init__()
+  + linha(), linha=()
+  + coluna(), coluna=()
+  + tamanho_celula(), tamanho_celula=()
+  + pacman(), pacman=()
+  + mapa(), mapa=()
+  + tela(), tela=()
+  + posicao_pixel(), posicao_pixel=()
+  + velocidade(), velocidade=()
+  + cor_base(), cor_base=()
+  + cor_atual(), cor_atual=()
+  + raio(), raio=()
+  + nome(), nome=()
+  + direcao(), direcao=()
+  + direcao_desejada(), direcao_desejada=()
+  + modo(), modo=()
+  + tempo_assustado(), tempo_assustado=()
+  + esta_comestivel(), esta_comestivel=()
+  + voltando_para_casa(), voltando_para_casa=()
+  + ponto_dispersao(), ponto_dispersao=()
+  + definir_ponto_dispersao()
+  + entrar_modo_assustado()
+  + sair_modo_assustado()
+  + verificar_fim_assustado()
+  + ser_comido()
+  + resetar()
+  + calcular_direcao_para_alvo()
+  + determinar_alvo()
+  + comportamento_perseguicao()
+  + atualizar()
+  + desenhar()
+}
+
+class Blinky {
+  - _cor_base
+  - _cor_atual
+  - _nome
+
+  + __init__(linha, coluna, tamanho_celula, pacman, mapa, tela)
+  + cor_base()
+  + cor_atual()
+  + nome()
+  + comportamento_perseguicao()
+  + atualizar_modo(tempo_jogo)
+  + resetar()
+}
+
+class Clyde {
+  - _cor_base
+  - _cor_atual
+  - _nome
+
+  + __init__(linha, coluna, tamanho_celula, pacman, mapa, tela)
+  + cor_base()
+  + cor_atual()
+  + nome()
+  + comportamento_perseguicao()
+  + resetar()
+}
+
+class Inky {
+  - _cor_base
+  - _cor_atual
+  - _nome
+
+  + __init__()
+  + comportamento_perseguicao()
+  + resetar()
+  + nome()
+  + cor_atual()
+  + cor_base()
+}
+
+class Pinky {
+  - _cor_base
+  - _cor_atual
+  - _nome
+
+  + __init__(linha, coluna, tamanho_celula, pacman, mapa, tela)
+  + comportamento_perseguicao()
+  + resetar()
+  + cor_base()
+  + cor_base(valor)
+  + cor_atual()
+  + cor_atual(valor)
+  + nome()
+  + nome(valor)
+}
+
+Fantasma <|-- Blinky
+Fantasma <|-- Clyde
+Fantasma <|-- Inky
+Fantasma <|-- Pinky
+
+'------------------------- OUTRAS CLASSES -------------------------
+
+class PacMan {
+  - _mapa
+  - _fantasmas: List
+  - _raio: int
+  - _pontuacao: int
+  - _vidas: int
+  - _velocidade: float
+  - _tempo_acumulado: float
+  - _esta_morto: bool
+  - _tempo_morte: float
+  - _invencivel: bool
+  - _tempo_invencibilidade: float
+  - _posicao_morte
+  - _som_power_pellet
+  - _som_bolinha
+  - _som_morte
+  - _frames
+  - _anim_fps: int
+  - _anim_index: int
+  - _anim_timer: float
+
+  + __init__()
+  + mover()
+  + desenhar()
+  + atualizar()
+  + perder_vida()
+  + vidas()
+  + pontuacao()
+  + resetar_posicao()
+  + esta_morto()
+  + invencivel()
+  + processar_eventos()
+  + verificar_teletransporte()
+  + verificar_colisao_bolinhas()
+  + verificar_colisao_power_pellets()
+  + verificar_fim_invencibilidade()
+}
+
+PacMan --> Mapa
+PacMan --> Fantasma
+
+class Mapa {
+  - _matriz
+  - _linhas
+  - _colunas
+  - _bolinhas
+  - _power_pellets
+  - _posicao_casa_fantasmas
+  - _posicao_porta_casa
+
+  + __init__(matriz=MAPA_MATRIZ)
+  + matriz(), matriz(nova_matriz)
+  + linhas(), linhas(valor)
+  + colunas(), colunas(valor)
+  + bolinhas(), bolinhas(novo_conjunto)
+  + power_pellets(), power_pellets(novo_conjunto)
+  + posicao_casa_fantasmas(), posicao_casa_fantasmas(nova_posicao)
+  + posicao_porta_casa(), posicao_porta_casa(nova_posicao)
+  + desenhar(tela)
+  + comer_bolinha(linha, coluna)
+  + eh_parede(linha, coluna)
+  + encontrar_posicoes_g()
+}
+
+Fantasma --> PacMan
+Fantasma --> Mapa
+
+class JogoPrincipal {
+  - _tela
+  - _continuar
+  - _clock
+  - _fonte
+  - _mapa
+  - _fantasmas
+  - _pacman
+  - _som_ambiente
+  - _tempo_decorrido
+  - _tempo_inicio
+  - _tempo_ultimo_salvamento
+  - _tempo_sessao_atual
+
+  + __init__(tela, continuar=False)
+  + tela()
+  + continuar(), continuar(valor)
+  + clock()
+  + fonte()
+  + mapa(), mapa(valor)
+  + pacman(), pacman(valor)
+  + fantasmas(), fantasmas(valor)
+  + som_ambiente()
+  + tempo_decorrido(), tempo_decorrido(valor)
+  + tempo_inicio(), tempo_inicio(valor)
+  + tempo_ultimo_salvamento(), tempo_ultimo_salvamento(valor)
+  + tempo_sessao_atual(), tempo_sessao_atual(valor)
+  + inicializar_jogo(continuar)
+  - _carregar_estado(dados)
+  - _novo_jogo()
+  - _inicializar_fantasmas()
+  - _calcular_tempo_total()
+  + entrar()
+  + sair()
+  - _salvar_estado()
+  + processar_eventos(eventos)
+  + atualizar(delta_time=0)
+  - _processar_colisao(fantasma)
+  - _resetar_posicoes()
+  + desenhar(tela)
+}
+
+JogoPrincipal --> PacMan
+JogoPrincipal --> Mapa
+JogoPrincipal --> Fantasma
+JogoPrincipal --> SistemaSalvamento
+Estado <|-- JogoPrincipal
+
+class MenuInicial {
+  - _tela
+  - _selecionado
+  - _volume
+  - _fonte_itens
+  - _fonte_volume
+  - _imagem_fundo
+  - _tem_save
+
+  + __init__(tela)
+  + tela(), tela(valor)
+  + selecionado(), selecionado(valor)
+  + volume(), volume(valor)
+  + fonte_itens()
+  + fonte_volume()
+  + imagem_fundo()
+  + tem_save(), tem_save(valor)
+  + atualizar_opcoes()
+  + entrar()
+  + processar_eventos(eventos)
+  + sair()
+  + atualizar(delta_time)
+  + desenhar(tela)
+}
+
+Estado <|-- MenuInicial
+
+class Victory {
+  - _tela
+  - _fonte
+  - _imagem_fundo
+
+  + __init__(tela)
+  + tela(), tela(valor)
+  + fonte()
+  + imagem_fundo()
+  + entrar()
+  + processar_eventos(eventos)
+  + atualizar(delta_time=0)
+  + desenhar(tela)
+}
+
+Estado <|-- Victory
+
+class GameOver {
+  - _tela
+  - _fonte_titulo
+  - _fonte
+  - _imagem_fundo
+  - _finalizado: bool
+  - _proximo_estado
+
+  + __init__(tela)
+  + tela(), tela(valor)
+  + finalizado(), finalizado(valor)
+  + proximo_estado(), proximo_estado(valor)
+  + entrar()
+  + processar_eventos(eventos)
+  + atualizar(delta_time=0)
+  + desenhar(tela)
+}
+
+Estado <|-- GameOver
+
+class Pontuacoes {
+  - _tela
+  - _fonte_titulo
+  - _fonte_itens
+  - _ranking_tempos
+  - _dados_jogo
+  - _ranking_pontuacoes
+  - _pontuacoes
+
+  + __init__(tela)
+  + tela(), tela(valor)
+  + fonte_titulo()
+  + fonte_itens()
+  + pontuacoes(), pontuacoes(valor)
+  + atualizar(delta_time=0)
+  + processar_eventos(eventos)
+  + desenhar(tela)
+}
+
+Pontuacoes --> SistemaSalvamento
+Estado <|-- Pontuacoes
+
+@enduml
