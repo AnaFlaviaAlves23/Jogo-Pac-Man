@@ -1,0 +1,5 @@
+Este repositório contém o desenvolvimento de um jogo inspirado no clássico Pac-Man, criado como parte da disciplina de Programação Orientada a Objetos. O projeto foi desenvolvido utilizando Python com a biblioteca Pygame, com o objetivo de aplicar na prática conceitos fundamentais da programação, como orientação a objetos, organização de código e lógica de desenvolvimento.
+
+O jogo possui uma fase funcional onde o personagem principal percorre o labirinto coletando pontos enquanto evita os fantasmas, que apresentam comportamentos próprios dentro do jogo. Durante o desenvolvimento, foram trabalhados conceitos como criação de classes, encapsulamento, controle de eventos do teclado, movimentação em grade e detecção de colisões.
+
+Este projeto representa uma aplicação prática dos conhecimentos adquiridos na disciplina, permitindo consolidar o aprendizado de forma dinâmica e interativa. O código foi estruturado de maneira simples e didática, facilitando a compreensão e possibilitando futuras melhorias, como a adição de novas fases, aumento da dificuldade e aprimoramento da lógica dos inimigos.
